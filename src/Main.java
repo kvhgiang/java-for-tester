@@ -67,7 +67,7 @@ public class Main {
     System.out.printf("%.2f -> %s: %s\n", input, rates[index] + "%", result);
   }
 
-  public static void ex7_palindrome(String s) {
+  public static boolean ex7_isPalindrome(String s) {
     String temp1 = s;
     StringBuilder temp2 = new StringBuilder();
     while (!temp1.isEmpty()) {
@@ -75,11 +75,7 @@ public class Main {
       temp1 = temp1.substring(0, temp1.length() - 1);
     }
 
-    if (s.contentEquals(temp2)) {
-      System.out.printf("%s -> %s => is palindrome\n", s, temp2.toString());
-    } else {
-      System.out.printf("%s -> %s => is not palindrome\n", s, temp2.toString());
-    }
+    return (s.contentEquals(temp2));
   }
 
   public static void ex8_removeDuplicateChar(String s) {
@@ -116,6 +112,62 @@ public class Main {
     return result;
   }
 
+  public static String ex10_longestPalindrome(String s) {
+    String result = "";
+
+    for (int i = 0; i < s.length(); i++) {
+      for (int j = i; j < s.length(); j++) {
+        String sub = s.substring(i, j + 1);
+        if (ex7_isPalindrome(sub) && sub.length() > result.length()) {
+          result = sub;
+        }
+      }
+    }
+
+    return result;
+  }
+
+  public static String ex11_findMinimumWindowSubstring(String s, String t) {
+    String result = "";
+
+    for (int i = 0; i < s.length(); i++) {
+      for (int j = i; j < s.length(); j++) {
+        String sub = s.substring(i, j + 1);
+
+        if (isContainsAll(sub, t)) {
+          if (result.equals("") || sub.length() < result.length()) {
+            result = sub;
+          }
+        }
+      }
+    }
+
+    return result;
+  }
+
+  private static boolean isContainsAll(String s, String t) {
+    HashMap<Character, Integer> map = new HashMap<>();
+
+    // đếm ký tự của t
+    for (char c : t.toCharArray()) {
+      map.put(c, map.getOrDefault(c, 0) + 1);
+    }
+
+    // trừ dần bằng s
+    for (char c : s.toCharArray()) {
+      if (map.containsKey(c)) {
+        map.put(c, map.get(c) - 1);
+      }
+    }
+
+    // kiểm tra còn thiếu không
+    for (int val : map.values()) {
+      if (val > 0) return false;
+    }
+
+    return true;
+  }
+
   public static void main(String[] args) {
     System.out.println("\n/**** Ex1: Clear Vowels */");
     String[] listToRemoveVowels = {"CyberSoft", "hello"};
@@ -143,7 +195,13 @@ public class Main {
 
     System.out.println("\n/**** Ex7: Palindrome */");
     String[] listToCheckPalindrome = {"madam", "hello", "racecar", "A man a plan a canal Panama", "", "a", "@#@#@", "12321", "1@#abc#@1"};
-    for (String x : listToCheckPalindrome) ex7_palindrome(x);
+    for (String x : listToCheckPalindrome) {
+      if (ex7_isPalindrome(x)){
+        System.out.printf("%s -> palindrome\n", x);
+      } else {
+        System.out.printf("%s -> not palindrome\n", x);
+      }
+    }
 
     System.out.println("\n/**** Ex8: Clear duplicate character */");
     String[] listToCheckDuplicate = {"programming", "abca"};
@@ -160,7 +218,19 @@ public class Main {
         for (int[] ints : twoSum) {
             System.out.printf(" %s\t", Arrays.toString(ints));
         }
+    }
 
+    System.out.println("\n\n/**** Ex10: Longest Palindrome */");
+    String[] listToFindLongestPalindrome = {
+            "babad", "a", "aa", "ab", "racecar", "babad", "cbbd", "abaxyzzyxf",
+            "abba", "aaaa", "abcdef","forgeeksskeegfor", "abcda", "abb", "a!b!a"};
+    for (String x : listToFindLongestPalindrome) System.out.printf("%s -> %s\n", x, ex10_longestPalindrome(x));
+
+    System.out.println("\n/**** Ex11: Find Minimum Window Substring */");
+    String[] listLongString = {"ADOBECODEBANC", "A", "ABC", "ABC", "ADOBECODEBANC", "AAABBC"};
+    String[] listTarget = {"ABC", "AA", "D", "ABC", "A", "AABC"};
+    for (int i = 0; i < listLongString.length; i++) {
+      System.out.printf("s = %s\nt = %s\n -> result = %s\n\n", listLongString[i], listTarget[i], ex11_findMinimumWindowSubstring(listLongString[i], listTarget[i]));
     }
   }
 }
